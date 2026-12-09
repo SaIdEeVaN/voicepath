@@ -35,6 +35,10 @@ def voices(tmp_path, monkeypatch):
     for name in tts.VOICE_FILES.values():
         (tmp_path / name).write_bytes(b"x")
     monkeypatch.setenv("PIPER_VOICE_DIR", str(tmp_path))
+    # Settings are cached. Without this, a test that does not go through cap()
+    # reads the default models/piper, which only exists where the real voices
+    # were downloaded -- so it passed on a developer's machine and failed in CI.
+    reload_settings()
     fake = types.ModuleType("piper")
     fake.PiperVoice = FakeVoice
     monkeypatch.setitem(sys.modules, "piper", fake)
