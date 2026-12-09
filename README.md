@@ -86,9 +86,9 @@ to start again. A restart still switches at once.
 document in `backend/data/scheme_docs`, and document URLs newly recorded in
 `sources.json`. Only what is missing, and nothing when embeddings are offline.
 
-`.github/workflows/keep-alive.yml` calls `/health` every three days so the
-project stays active, and fails — which emails the repository owner — if the
-database is not connected.
+`.github/workflows/keep-alive.yml` calls `/health` every day so the project
+stays active (every third day was not enough to stop Supabase pausing it), and
+fails — which emails the repository owner — if the database is not connected.
 
 ---
 
