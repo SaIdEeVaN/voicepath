@@ -3,8 +3,12 @@ name: Keep the backend and database awake
 # Supabase's free tier pauses a project after about a week without activity,
 # and on 2026-11-03 a paused database took the whole API down with it: every
 # boot died on its first connection. /health runs real queries against the
-# database, so calling it every three days keeps the project active. It also
-# wakes the Render free instance, which sleeps after fifteen idle minutes.
+# database, so calling it keeps the project active. It also wakes the Render
+# free instance, which sleeps after fifteen idle minutes.
+#
+# Every third day was not enough: nine green runs from 2026-11-04 to 11-28, and
+# the project paused anyway before the 12-01 run. Supabase asks for "a few user
+# requests to the database each day", so this now runs daily.
 #
 # The job fails -- and GitHub emails the repository owner -- when the backend
 # does not answer, or answers with its database not connected. A pause that
@@ -18,8 +22,8 @@ name: Keep the backend and database awake
 
 on:
   schedule:
-    # 03:17 UTC every third day. Off the hour, when scheduled jobs pile up.
-    - cron: "17 3 */3 * *"
+    # 03:17 UTC every day. Off the hour, when scheduled jobs pile up.
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions: {}
