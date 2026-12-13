@@ -82,6 +82,11 @@ REQUIRED_SCHEMA: tuple[tuple[str, str | None, str], ...] = (
     ("sessions", "key_hash", "013_session_keys.sql"),
     ("schemes", "kind", "014_scheme_kinds.sql"),
     ("schemes", "details", "014_scheme_kinds.sql"),
+    ("scheme_documents", "source_domain", "016_scheme_document_sources.sql"),
+    ("scheme_documents", "trust_tier", "016_scheme_document_sources.sql"),
+    ("scheme_documents", "status", "016_scheme_document_sources.sql"),
+    ("scheme_documents", "retrieved_at", "016_scheme_document_sources.sql"),
+    ("scheme_documents", "last_verified", "016_scheme_document_sources.sql"),
 )
 # The pgvector columns, which must hold as many numbers as the embedder makes.
 # Not a missing column but a wrong-sized one: e5-base made 768, e5-small 384
