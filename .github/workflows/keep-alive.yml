@@ -1,14 +1,14 @@
-name: Keep the backend and database awake
+name: Keep the backend awake and check its database
 
-# Supabase's free tier pauses a project after about a week without activity,
-# and on 2026-11-03 a paused database took the whole API down with it: every
-# boot died on its first connection. /health runs real queries against the
-# database, so calling it keeps the project active. It also wakes the Render
-# free instance, which sleeps after fifteen idle minutes.
+# The database is on Neon since 2026-12-13. Before that it was Supabase,
+# whose free tier pauses a project after about a week without activity: on
+# 2026-11-03 and again on 2026-12-11 a paused database left the API running
+# on its in-memory store. Neon only suspends its compute when idle and wakes
+# it on the next connection, so there is no pause to prevent any more.
 #
-# Every third day was not enough: nine green runs from 2026-11-04 to 11-28, and
-# the project paused anyway before the 12-01 run. Supabase asks for "a few user
-# requests to the database each day", so this now runs daily.
+# The daily call still earns its place: /health runs real queries against
+# the database, so a broken connection is noticed within a day, and it wakes
+# the Render free instance, which sleeps after fifteen idle minutes.
 #
 # The job fails -- and GitHub emails the repository owner -- when the backend
 # does not answer, or answers with its database not connected. A pause that
@@ -46,6 +46,6 @@ jobs:
 
           connected=$(echo "$body" | jq -r '.database.connected')
           if [ "$connected" != "true" ]; then
-            echo "::error::The backend answered, but its database is not connected. If Supabase paused the project, restore it from the Supabase dashboard, then redeploy the backend on Render."
+            echo "::error::The backend answered, but its database is not connected. Check the Neon project (console.neon.tech) and the DATABASE_URL on Render, then redeploy the backend."
             exit 1
           fi

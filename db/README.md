@@ -1,7 +1,14 @@
 # Database
 
-Supabase Postgres with `pgvector`. Apply the files **in order** — each one assumes the
-previous has run.
+Postgres with `pgvector` -- Neon since 2026-12-13, Supabase before. Apply the
+files **in order** — each one assumes the previous has run.
+
+Outside Supabase, create the two roles its grants name before `004`:
+
+```sql
+create role anon nologin;
+create role authenticated nologin;
+```
 
 ```bash
 psql "$DATABASE_URL" -f db/001_schema.sql
@@ -33,6 +40,9 @@ python -m app.scripts.embed_taxonomy
 | `011_more_skills.sql` | Three skills people described that nothing could place (engine repair, pharmacy, medicine sales), and the phrases they used as aliases of Engine Diagnostics. Generated from `catalogue.py`. Idempotent. |
 | `012_no_voice_clips.sql` | Clears `audio_retained` flags the removed passport toggle left behind -- recordings are never kept. Idempotent. |
 | `013_session_keys.sql` | `sessions.key_hash`: the SHA-256 of each session's secret key. Apply **before** the code that writes it. Idempotent. |
+| `014_scheme_kinds.sql` | `schemes.kind` and `schemes.details`. Idempotent. |
+| `015_small_embeddings.sql` | Both `embedding` columns resized to 384 and cleared. |
+| `016_scheme_document_sources.sql` | The `scheme_documents` source and review columns the code uses but no earlier file created. Idempotent. |
 
 New skills have no embedding until one is computed. The API does that itself
 on startup (`services/corpus_sync.py`), along with ingesting any new text file
